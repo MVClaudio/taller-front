@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor Solar - DevOps</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-primary mb-4">
+        <div class="container">
+            <span class="navbar-brand mb-0 h1">☀️ SolarEnergy Dashboard</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Estado de Sensores</h5>
+                <p class="card-text text-muted">Datos en tiempo real desde la API Backend.</p>
+                <button onclick="cargarDatos()" class="btn btn-success mb-3">Actualizar Datos</button>
+                
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Sensor</th>
+                            <th>Estado</th>
+                            <th>Potencia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-datos">
+                        <tr><td colspan="4">Esperando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // IMPORTANTE: Aquí definimos a dónde llamar.
+        // En producción real esto sería dinámico, para el taller hardcodeamos el puerto del backend.
+        // Si despliegas el backend en el puerto 3005 (DEV), cambia esto.
+        // Haremos que intente adivinar o use un default.
+        const API_URL = "http://localhost:3005/api/sensores"; 
+
+        async function cargarDatos() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                const tabla = document.getElementById('tabla-datos');
+                tabla.innerHTML = '';
+                
+                data.forEach(item => {
+                    const row = `<tr>
+                        <td>${item.id}</td>
+                        <td>${item.sensor}</td>
+                        <td><span class="badge ${item.estado === 'Activo' ? 'bg-success' : 'bg-warning'}">${item.estado}</span></td>
+                        <td>${item.potencia}</td>
+                    </tr>`;
+                    tabla.innerHTML += row;
+                });
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('tabla-datos').innerHTML = `<tr><td colspan="4" class="text-danger">Error conectando con API: ${error.message} <br> Asegúrate que el Backend corre en el puerto 3005</td></tr>`;
+            }
+        }
+        
+        // Cargar al inicio
+        window.onload = cargarDatos;
+    </script>
+</body>
+</html>
